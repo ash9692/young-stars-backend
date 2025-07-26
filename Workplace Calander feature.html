@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daycare Staff Hours Calendar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .calendar-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .current-month {
+            font-size: 1.5rem;
+            font-weight: bold;
+            min-width: 200px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #e5e7eb;
+            margin: 20px;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .day-header {
+            background: #1f2937;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .day-cell {
+            background: white;
+            min-height: 120px;
+            padding: 8px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            overflow-y: auto;
+        }
+
+        .day-cell:hover {
+            background: #f3f4f6;
+            transform: scale(1.02);
+        }
+
+        .day-cell.weekday {
+            background: #fef3c7;
+        }
+
+        .day-cell.weekday:hover {
+            background: #fbbf24;
+            color: white;
+        }
+
+        .day-cell.other-month {
+            background: #f9fafb;
+            color: #9ca3af;
+        }
+
+        .day-cell.selected {
+            border-color: #4f46e5;
+            box-shadow: 0 0 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .day-number {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #1f2937;
+        }
+
+        .staff-hours-display {
+            font-size: 10px;
+            line-height: 1.2;
+        }
+
+        .staff-entry {
+            margin-bottom: 3px;
+            padding: 2px 4px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .staff-entry.vancouver {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 3px solid #10b981;
+        }
+
+        .staff-entry.kelowna {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 3px solid #f59e0b;
+        }
+
+        .staff-name-small {
+            font-weight: 500;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .staff-hours-small {
+            font-weight: bold;
+            margin-left: 4px;
+        }
+
+        .summary-section {
+            margin: 20px;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .summary-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 25px;
+            color: #1f2937;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .summary-centers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .summary-center {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .summary-center-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .summary-center-title.vancouver {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .summary-center-title.kelowna {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .summary-staff-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .summary-staff-name {
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .summary-staff-hours {
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 15px;
+            color: white;
+            font-size: 12px;
+        }
+
+        .summary-staff-hours.vancouver {
+            background: #10b981;
+        }
+
+        .summary-staff-hours.kelowna {
+            background: #f59e0b;
+        }
+
+        .hours-indicator {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .hours-indicator.vancouver {
+            background: #10b981;
+            color: white;
+        }
+
+        .hours-indicator.kelowna {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .hours-indicator.both {
+            background: linear-gradient(45deg, #10b981 50%, #f59e0b 50%);
+            color: white;
+        }
+
+        .hours-badge {
+            font-size: 9px;
+            line-height: 1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close:hover {
+            background: rgba(255,255,255,0.2);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .centers-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .center-section {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .center-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #1e293b;
+            text-align: center;
+            padding: 10px;
+            color: white;
+            border-radius: 10px;
+        }
+
+        .center-title.vancouver {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .center-title.kelowna {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .add-staff-btn {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .add-staff-btn:hover {
+            background: #4b5563;
+            transform: translateY(-1px);
+        }
+
+        .add-staff-form {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            border: 2px dashed #cbd5e1;
+        }
+
+        .add-staff-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .add-staff-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .add-staff-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .confirm-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .cancel-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .staff-member {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .staff-member:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .staff-name {
+            flex: 1;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .hours-input {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .hours-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .total-hours {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #1e293b;
+            padding: 10px;
+            background: #e0f2fe;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .centers-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .summary-centers {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .calendar-grid {
+                margin: 10px;
+            }
+            
+            .day-cell {
+                min-height: 100px;
+                padding: 5px;
+            }
+            
+            .staff-entry {
+                font-size: 9px;
+                margin-bottom: 2px;
+                padding: 1px 3px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Daycare Staff Hours Calendar</h1>
+            <div class="calendar-nav">
+                <button class="nav-btn" onclick="changeMonth(-1)">← Previous</button>
+                <div class="current-month" id="currentMonth"></div>
+                <button class="nav-btn" onclick="changeMonth(1)">Next →</button>
+            </div>
+        </div>
+
+        <div class="calendar-grid" id="calendar">
+            <!-- Calendar will be generated here -->
+        </div>
+
+        <!-- Employee Summary Section -->
+        <div class="summary-section">
+            <div class="summary-title">Monthly Staff Hours Summary</div>
+            <div class="summary-centers">
+                <div class="summary-center">
+                    <div class="summary-center-title vancouver">Vancouver Center</div>
+                    <div id="vancouverSummary"></div>
+                </div>
+                <div class="summary-center">
+                    <div class="summary-center-title kelowna">Kelowna Center</div>
+                    <div id="kelownaSummary"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for staff hours -->
+    <div id="staffModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle"></div>
+                <button class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="centers-container">
+                    <div class="center-section">
+                        <div class="center-title vancouver">Vancouver Center</div>
+                        <div id="vancouverStaff"></div>
+                        <button class="add-staff-btn" onclick="showAddStaffForm('vancouver')">
+                            <span>+</span> Add Staff Member
+                        </button>
+                        <div class="add-staff-form" id="addStaffFormVancouver">
+                            <input type="text" class="add-staff-input" placeholder="Enter staff name" id="newStaffNameVancouver">
+                            <div class="add-staff-buttons">
+                                <button class="confirm-btn" onclick="addStaffMember('vancouver')">Add</button>
+                                <button class="cancel-btn" onclick="hideAddStaffForm('vancouver')">Cancel</button>
+                            </div>
+                        </div>
+                        <div class="total-hours" id="vancouverTotal">Total Hours: 0</div>
+                    </div>
+                    <div class="center-section">
+                        <div class="center-title kelowna">Kelowna Center</div>
+                        <div id="kelownaStaff"></div>
+                        <button class="add-staff-btn" onclick="showAddStaffForm('kelowna')">
+                            <span>+</span> Add Staff Member
+                        </button>
+                        <div class="add-staff-form" id="addStaffFormKelowna">
+                            <input type="text" class="add-staff-input" placeholder="Enter staff name" id="newStaffNameKelowna">
+                            <div class="add-staff-buttons">
+                                <button class="confirm-btn" onclick="addStaffMember('kelowna')">Add</button>
+                                <button class="cancel-btn" onclick="hideAddStaffForm('kelowna')">Cancel</button>
+                            </div>
+                        </div>
+                        <div class="total-hours" id="kelownaTotal">Total Hours: 0</div>
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <button class="save-btn" onclick="saveHours()">Save Hours</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDate = new Date();
+        let selectedDate = null;
+        
+        // Actual staff data
+        const staffData = {
+            vancouver: [
+                'Dipti',
+                'Hemali',
+                'Cristy'
+            ],
+            kelowna: [
+                'Dipti',
+                'Parminder',
+                'Gurnaz'
+            ]
+        };
+
+        // Store hours data in memory
+        let hoursData = {};
+
+        const months = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+
+        const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+        function initCalendar() {
+            updateCalendar();
+        }
+
+        function updateCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            document.getElementById('currentMonth').textContent = `${months[month]} ${year}`;
+            
+            const calendar = document.getElementById('calendar');
+            calendar.innerHTML = '';
+            
+            // Add day headers
+            daysOfWeek.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'day-header';
+                dayHeader.textContent = day;
+                calendar.appendChild(dayHeader);
+            });
+            
+            // Get first day of month and number of days
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDayOfWeek = firstDay.getDay();
+            
+            // Add empty cells for days before month starts
+            for (let i = 0; i < startingDayOfWeek; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'day-cell other-month';
+                calendar.appendChild(emptyCell);
+            }
+            
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayCell = document.createElement('div');
+                const dayOfWeek = new Date(year, month, day).getDay();
+                
+                dayCell.className = 'day-cell';
+                if (dayOfWeek >= 1 && dayOfWeek <= 5) { // Monday to Friday
+                    dayCell.className += ' weekday';
+                    dayCell.onclick = () => openStaffModal(year, month, day);
+                }
+                
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = day;
+                dayCell.appendChild(dayNumber);
+                
+                // Add staff hours display
+                const dateKey = `${year}-${month}-${day}`;
+                if (hoursData[dateKey]) {
+                    const staffDisplay = document.createElement('div');
+                    staffDisplay.className = 'staff-hours-display';
+                    
+                    // Display Vancouver staff
+                    if (hoursData[dateKey].vancouver) {
+                        Object.entries(hoursData[dateKey].vancouver).forEach(([staffName, hours]) => {
+                            if (parseFloat(hours) > 0) {
+                                const staffEntry = document.createElement('div');
+                                staffEntry.className = 'staff-entry vancouver';
+                                staffEntry.innerHTML = `
+                                    <span class="staff-name-small">${staffName}</span>
+                                    <span class="staff-hours-small">${hours}h</span>
+                                `;
+                                staffDisplay.appendChild(staffEntry);
+                            }
+                        });
+                    }
+                    
+                    // Display Kelowna staff
+                    if (hoursData[dateKey].kelowna) {
+                        Object.entries(hoursData[dateKey].kelowna).forEach(([staffName, hours]) => {
+                            if (parseFloat(hours) > 0) {
+                                const staffEntry = document.createElement('div');
+                                staffEntry.className = 'staff-entry kelowna';
+                                staffEntry.innerHTML = `
+                                    <span class="staff-name-small">${staffName}</span>
+                                    <span class="staff-hours-small">${hours}h</span>
+                                `;
+                                staffDisplay.appendChild(staffEntry);
+                            }
+                        });
+                    }
+                    
+                    dayCell.appendChild(staffDisplay);
+                }
+                
+                calendar.appendChild(dayCell);
+            }
+            
+            // Update summary section
+            updateMonthlySummary();
+        }
+
+        function calculateCenterHours(dateKey, center) {
+            if (!hoursData[dateKey] || !hoursData[dateKey][center]) return 0;
+            
+            let total = 0;
+            Object.values(hoursData[dateKey][center]).forEach(hours => {
+                total += parseFloat(hours) || 0;
+            });
+            
+            return total;
+        }
+
+        function calculateTotalHours(dateKey) {
+            if (!hoursData[dateKey]) return 0;
+            
+            let total = 0;
+            const dayData = hoursData[dateKey];
+            
+            ['vancouver', 'kelowna'].forEach(center => {
+                if (dayData[center]) {
+                    Object.values(dayData[center]).forEach(hours => {
+                        total += parseFloat(hours) || 0;
+                    });
+                }
+            });
+            
+            return total;
+        }
+
+        function changeMonth(direction) {
+            currentDate.setMonth(currentDate.getMonth() + direction);
+            updateCalendar();
+        }
+
+        function openStaffModal(year, month, day) {
+            selectedDate = { year, month, day };
+            const dateKey = `${year}-${month}-${day}`;
+            
+            // Clear previous selection
+            document.querySelectorAll('.day-cell').forEach(cell => {
+                cell.classList.remove('selected');
+            });
+            
+            // Highlight selected day
+            event.target.closest('.day-cell').classList.add('selected');
+            
+            const date = new Date(year, month, day);
+            const dateStr = date.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            document.getElementById('modalTitle').textContent = `Staff Hours - ${dateStr}`;
+            
+            // Populate staff for both centers
+            populateStaffSection('vancouver', dateKey);
+            populateStaffSection('kelowna', dateKey);
+            
+            document.getElementById('staffModal').style.display = 'block';
+        }
+
+        function populateStaffSection(center, dateKey) {
+            const container = document.getElementById(`${center}Staff`);
+            container.innerHTML = '';
+            
+            staffData[center].forEach(staffName => {
+                const staffDiv = document.createElement('div');
+                staffDiv.className = 'staff-member';
+                
+                const savedHours = hoursData[dateKey]?.[center]?.[staffName] || '';
+                
+                staffDiv.innerHTML = `
+                    <div class="staff-name">${staffName}</div>
+                    <input type="number" class="hours-input" 
+                           value="${savedHours}" 
+                           min="0" max="24" step="0.5"
+                           placeholder="Hours"
+                           onchange="updateTotalHours('${center}')"
+                           data-staff="${staffName}">
+                `;
+                
+                container.appendChild(staffDiv);
+            });
+            
+            updateTotalHours(center);
+        }
+
+        function updateTotalHours(center) {
+            const inputs = document.querySelectorAll(`#${center}Staff .hours-input`);
+            let total = 0;
+            
+            inputs.forEach(input => {
+                const hours = parseFloat(input.value) || 0;
+                total += hours;
+            });
+            
+            document.getElementById(`${center}Total`).textContent = `Total Hours: ${total}`;
+        }
+
+        function saveHours() {
+            const { year, month, day } = selectedDate;
+            const dateKey = `${year}-${month}-${day}`;
+            
+            if (!hoursData[dateKey]) {
+                hoursData[dateKey] = {};
+            }
+            
+            ['vancouver', 'kelowna'].forEach(center => {
+                hoursData[dateKey][center] = {};
+                
+                const inputs = document.querySelectorAll(`#${center}Staff .hours-input`);
+                inputs.forEach(input => {
+                    const staffName = input.dataset.staff;
+                    const hours = input.value;
+                    if (hours) {
+                        hoursData[dateKey][center][staffName] = hours;
+                    }
+                });
+            });
+            
+            updateCalendar();
+            closeModal();
+            
+            // Simple success feedback
+            const saveBtn = document.querySelector('.save-btn');
+            const originalText = saveBtn.textContent;
+            saveBtn.textContent = 'Saved!';
+            saveBtn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+            
+            setTimeout(() => {
+                saveBtn.textContent = originalText;
+            }, 1500);
+        }
+
+        function closeModal() {
+            document.getElementById('staffModal').style.display = 'none';
+            document.querySelectorAll('.day-cell').forEach(cell => {
+                cell.classList.remove('selected');
+            });
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('staffModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        function showAddStaffForm(center) {
+            document.getElementById(`addStaffForm${center.charAt(0).toUpperCase() + center.slice(1)}`).style.display = 'block';
+        }
+
+        function hideAddStaffForm(center) {
+            const form = document.getElementById(`addStaffForm${center.charAt(0).toUpperCase() + center.slice(1)}`);
+            form.style.display = 'none';
+            document.getElementById(`newStaffName${center.charAt(0).toUpperCase() + center.slice(1)}`).value = '';
+        }
+
+        function updateMonthlySummary() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            // Calculate monthly totals for each staff member
+            const vancouverTotals = {};
+            const kelownaTotals = {};
+            
+            // Initialize totals for all staff
+            staffData.vancouver.forEach(staff => vancouverTotals[staff] = 0);
+            staffData.kelowna.forEach(staff => kelownaTotals[staff] = 0);
+            
+            // Sum up hours for the current month
+            Object.keys(hoursData).forEach(dateKey => {
+                const [dataYear, dataMonth] = dateKey.split('-').map(Number);
+                if (dataYear === year && dataMonth === month) {
+                    // Vancouver totals
+                    if (hoursData[dateKey].vancouver) {
+                        Object.entries(hoursData[dateKey].vancouver).forEach(([staff, hours]) => {
+                            vancouverTotals[staff] = (vancouverTotals[staff] || 0) + (parseFloat(hours) || 0);
+                        });
+                    }
+                    
+                    // Kelowna totals
+                    if (hoursData[dateKey].kelowna) {
+                        Object.entries(hoursData[dateKey].kelowna).forEach(([staff, hours]) => {
+                            kelownaTotals[staff] = (kelownaTotals[staff] || 0) + (parseFloat(hours) || 0);
+                        });
+                    }
+                }
+            });
+            
+            // Update Vancouver summary
+            const vancouverSummary = document.getElementById('vancouverSummary');
+            vancouverSummary.innerHTML = '';
+            Object.entries(vancouverTotals).forEach(([staff, total]) => {
+                const staffItem = document.createElement('div');
+                staffItem.className = 'summary-staff-item';
+                staffItem.innerHTML = `
+                    <span class="summary-staff-name">${staff}</span>
+                    <span class="summary-staff-hours vancouver">${total}h</span>
+                `;
+                vancouverSummary.appendChild(staffItem);
+            });
+            
+            // Update Kelowna summary
+            const kelownaSummary = document.getElementById('kelownaSummary');
+            kelownaSummary.innerHTML = '';
+            Object.entries(kelownaTotals).forEach(([staff, total]) => {
+                const staffItem = document.createElement('div');
+                staffItem.className = 'summary-staff-item';
+                staffItem.innerHTML = `
+                    <span class="summary-staff-name">${staff}</span>
+                    <span class="summary-staff-hours kelowna">${total}h</span>
+                `;
+                kelownaSummary.appendChild(staffItem);
+            });
+        }
+
+        function addStaffMember(center) {
+            const inputId = `newStaffName${center.charAt(0).toUpperCase() + center.slice(1)}`;
+            const newStaffName = document.getElementById(inputId).value.trim();
+            
+            if (newStaffName && !staffData[center].includes(newStaffName)) {
+                staffData[center].push(newStaffName);
+                hideAddStaffForm(center);
+                
+                // Re-populate the staff section if modal is open
+                if (selectedDate) {
+                    const { year, month, day } = selectedDate;
+                    const dateKey = `${year}-${month}-${day}`;
+                    populateStaffSection(center, dateKey);
+                }
+                
+                // Update the summary to include new staff member
+                updateMonthlySummary();
+            } else if (staffData[center].includes(newStaffName)) {
+                alert('Staff member already exists!');
+            } else {
+                alert('Please enter a valid name!');
+            }
+        }
+
+        // Initialize calendar when page loads
+        initCalendar();
+    </script>
+</body>
+</html>
